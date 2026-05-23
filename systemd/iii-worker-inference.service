@@ -1,0 +1,25 @@
+[Unit]
+Description=III Inference Worker (SLM)
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+WorkingDirectory=/home/deploy/app
+ExecStart=/home/deploy/venv/bin/uvicorn worker_inference:app --host 0.0.0.0 --port 8001
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/deploy
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
